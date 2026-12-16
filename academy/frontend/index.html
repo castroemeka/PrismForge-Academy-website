@@ -1,130 +1,20 @@
-<!doctype html>
-<html lang="en">
-
-<head>
-    <script>try { document.documentElement.dataset.theme = localStorage.theme || "" } catch { }</script>
-    <link rel="icon" href="logo.svg">
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Home | Prismforge Tech Academy</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-    <header>
-        <nav><a class="brand" href="index.html"><img src="logo.svg" alt="" width="30" height="30">Prismforge Academy</a>
-            <div id="links"><a href="programs.html">Programs</a><a href="roadmap.html">Roadmap</a><a
-                    href="pricing.html">Pricing</a><a href="about.html">About</a><a href="faqs.html">FAQs</a><a
-                    href="contact.html">Contact</a><a href="login.html">Login</a><a class="btn"
-                    href="signup.html">Enroll</a></div><button id="theme" class="icon" type="button"></button><button
-                id="menu" class="icon" type="button" aria-label="Open navigation" aria-expanded="false"
-                aria-controls="links"><i></i><i></i><i></i></button>
-        </nav>
-    </header>
-    <main>
-        <div class="hero">
-            <h1>Practical tech training, built around real work.</h1>
-            <p>Twelve weeks of guided, project-based training with mentor reviews and a final Demo Day.</p><a
-                class="btn" href="signup.html">Enroll now</a> <a class="btn" href="programs.html">View programs</a>
-        </div>
-        <section>
-            <h2>Choose a program</h2>
-            <div class="five" id="cards"></div>
-            <div class="card" aria-live="polite">
-                <h3 id="pn"></h3>
-                <p id="po"></p>
-                <p><b>Capstone:</b> <span id="pc"></span></p><a id="pl" href="programs.html">Full program details</a>
-            </div>
-        </section>
-        <section>
-            <h2>Walk through your 12 weeks</h2><label>Week <b id="wn"></b><input type="range" id="wk" min="1" max="12"
-                    value="1"></label>
-            <div class="card" aria-live="polite">
-                <h3 id="wt"></h3>
-                <p id="wd"></p>
-            </div>
-        </section>
-        <section>
-            <h2>Plan your payment</h2>
-            <div class="row"><button id="full" aria-pressed="true">Pay once</button><button id="inst"
-                    aria-pressed="false">Pay monthly</button></div>
-            <div class="card" aria-live="polite">
-                <div class="big" id="amt"></div>
-                <p id="ad"></p>
-            </div>
-            <p>Sample fees. The amount charged is the one set in the academy system.</p>
-        </section>
-        <section>
-            <h2>Common questions</h2>
-            <details>
-                <summary>Can a beginner join?</summary>
-                <p>Yes. Month 1 starts with foundations.</p>
-            </details>
-            <details>
-                <summary>What do I need?</summary>
-                <p>A laptop and reliable internet.</p>
-            </details>
-            <details>
-                <summary>How do I get a certificate?</summary>
-                <p>Pay all three months and have your required assessments approved.</p>
-            </details>
-        </section>
-    </main>
-    <footer>
-        <div class="foot">
-            <div><a class="brand" href="index.html"><img src="logo.svg" alt="" width="30" height="30">Prismforge Tech
-                    Academy</a>
-                <p>Practical 12-week tech training with project work and reviews.</p>
-                <p class="social"><a data-s="instagram" aria-label="instagram" href="#"><svg viewBox="0 0 24 24">
-                            <rect x="3" y="3" width="18" height="18" rx="5" />
-                            <circle cx="12" cy="12" r="4" />
-                            <path d="M17.5 6.5v.1" />
-                        </svg></a><a data-s="email" aria-label="email" href="mailto:prismforge1@gmail.com"><svg
-                            viewBox="0 0 24 24">
-                            <path d="M3 5h18v14H3zM3 6l9 7 9-7" />
-                        </svg></a><a data-s="linkedin" aria-label="linkedin" href="#"><svg viewBox="0 0 24 24">
-                            <path d="M3 3h18v18H3zM8 10v7M8 7v.1M12 17v-7M12 13c0-4 5-4 5 0v4" />
-                        </svg></a><a data-s="twitter" aria-label="twitter" href="#"><svg viewBox="0 0 24 24">
-                            <path d="M4 4l16 16M20 4 4 20" />
-                        </svg></a></p>
-            </div>
-            <div>
-                <h4>Learn</h4><a href="programs.html">Programs</a><a href="roadmap.html">Roadmap</a><a
-                    href="pricing.html">Pricing</a><a href="assistant.html">AI study guide</a>
-            </div>
-            <div>
-                <h4>Academy</h4><a href="about.html">About</a><a href="faqs.html">FAQs</a><a href="terms.html">Terms</a>
-            </div>
-            <div>
-                <h4>Contact</h4><a href="contact.html">Send a message</a><a
-                    href="mailto:prismforge1@gmail.com">prismforge1@gmail.com</a>
-            </div>
-        </div>
-        <p class="copy">© 2026 Prismforge Tech Academy</p>
-    </footer>
-    <script src="config.js"></script>
-    <script src="app.js"></script>
-    <script>const P = [['Frontend Web Development', 'Build responsive interfaces people enjoy using.', 'A web app connected to an API', ['HTML, CSS and JavaScript', 'React and APIs', 'Quality and capstone']],
-        ['Backend Web Development', 'Build the servers, databases and APIs behind apps.', 'A secured, deployed API', ['Node.js foundations', 'APIs, SQL and authentication', 'Security, testing and deployment']],
-        ['Data Analysis', 'Turn messy records into answers that support decisions.', 'A sales dashboard with recommendations', ['Spreadsheets and SQL', 'Python and data cleaning', 'Dashboards and presentation']],
-        ['Cybersecurity', 'Understand attacks so you can defend systems, using permitted practice labs.', 'A security assessment of a practice app', ['Networks and Linux', 'Web security labs', 'Monitoring and incident response']],
-        ['AI Automation & Engineering', 'Build assistants and workflows that remove repetitive work.', 'An assistant that answers from company documents', ['Python and prompting', 'AI APIs and workflows', 'Evaluation and deployment']],
-        ['DevOps Engineering', 'Release software safely and keep it running.', 'An automated test and deployment pipeline', ['Linux and networking', 'Containers and pipelines', 'Cloud and monitoring']]];
-        const id = x => document.getElementById(x); let t = 0;
-        const cards = P.map((p, i) => { const b = document.createElement('button'); b.textContent = p[0]; b.onclick = () => { t = i; draw() }; id('cards').append(b); return b });
-        function draw() {
-            const p = P[t], w = +id('wk').value, m = Math.ceil(w / 4) - 1; cards.forEach((b, i) => b.setAttribute('aria-pressed', i === t));
-            id('pn').textContent = p[0]; id('po').textContent = p[1]; id('pc').textContent = p[2]; id('pl').href = 'programs.html#' + ['frontend', 'backend', 'data', 'cyber', 'ai', 'devops'][t];
-            id('wn').textContent = w; id('wt').textContent = 'Month ' + (m + 1) + ': ' + p[3][m];
-            id('wd').textContent = ['Set up your tools', 'Learn the core ideas', 'Guided practice', 'Mini project', 'Go deeper', 'Use real tools', 'Team lab', 'Milestone project', 'Plan your capstone', 'Build your capstone', 'Code review and portfolio', 'Demo Day'][w - 1]
-        }
-        id('wk').oninput = draw;
-        function pay(full) { id('full').setAttribute('aria-pressed', full); id('inst').setAttribute('aria-pressed', !full); id('amt').textContent = full ? '₦135,000' : '₦50,000 × 3'; id('ad').textContent = full ? 'All three months unlock at once. You save ₦15,000.' : 'Each payment unlocks that month’s four weeks. Total ₦150,000.' }
-        id('full').onclick = () => pay(true); id('inst').onclick = () => pay(false); draw(); pay(true)</script>
-    <script src="site.js"></script>
-</body>
-
-</html>
+<!doctype html><html lang="en"><head><script>try{document.documentElement.dataset.theme=localStorage.theme||""}catch{}</script><link rel="icon" href="logo.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home | Prismforge Tech Academy</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><header><nav><a class="brand" href="index.html"><img src="logo.svg" alt="" width="30" height="30">Prismforge</a><div id="links"><a href="programs.html">Programs</a><a href="roadmap.html">Roadmap</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="faqs.html">FAQs</a><a href="contact.html">Contact</a><a href="login.html">Login</a><a class="btn" href="signup.html">Enroll</a></div><button id="theme" class="icon" type="button"></button><button id="menu" class="icon" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="links"><i></i><i></i><i></i></button></nav></header><main><div class="hero"><h1>Practical tech training, built around real work.</h1><p>Twelve weeks of guided, project-based training with mentor reviews and a final Demo Day.</p><a class="btn" href="signup.html">Enroll now</a> <a class="btn" href="programs.html">View programs</a></div>
+<section><h2>Choose a program</h2><div class="five" id="cards"></div><div class="card" aria-live="polite"><h3 id="pn"></h3><p id="po"></p><p><b>Capstone:</b> <span id="pc"></span></p><a id="pl" href="programs.html">Full program details</a></div></section>
+<section><h2>Walk through your 12 weeks</h2><label>Week <b id="wn"></b><input type="range" id="wk" min="1" max="12" value="1"></label><div class="card" aria-live="polite"><h3 id="wt"></h3><p id="wd"></p></div></section>
+<section><h2>Plan your payment</h2><div class="row"><button id="full" aria-pressed="true">Pay once</button><button id="inst" aria-pressed="false">Pay monthly</button></div><div class="card" aria-live="polite"><div class="big" id="amt"></div><p id="ad"></p></div></section>
+<section><h2>Common questions</h2><details><summary>Can a beginner join?</summary><p>Yes. Month 1 starts with foundations.</p></details><details><summary>What do I need?</summary><p>A laptop and reliable internet.</p></details><details><summary>How do I get a certificate?</summary><p>Pay all three months and have your required assessments approved.</p></details></section></main><footer><div class="foot"><div><a class="brand" href="index.html"><img src="logo.svg" alt="" width="30" height="30">Prismforge Tech Academy</a><p>Practical 12-week tech training with project work and reviews.</p><p class="social"><a data-s="instagram" aria-label="instagram" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.1"/></svg></a><a data-s="email" aria-label="email" href="mailto:prismforge1@gmail.com"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg></a><a data-s="linkedin" aria-label="linkedin" href="#"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM8 10v7M8 7v.1M12 17v-7M12 13c0-4 5-4 5 0v4"/></svg></a><a data-s="twitter" aria-label="twitter" href="#"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></a></p></div><div><h4>Learn</h4><a href="programs.html">Programs</a><a href="roadmap.html">Roadmap</a><a href="pricing.html">Pricing</a><a href="assistant.html">AI study guide</a></div><div><h4>Academy</h4><a href="about.html">About</a><a href="faqs.html">FAQs</a><a href="terms.html">Terms</a></div><div><h4>Contact</h4><a href="contact.html">Send a message</a><a href="mailto:prismforge1@gmail.com">prismforge1@gmail.com</a></div></div><p class="copy">© 2026 Prismforge Tech Academy</p></footer><script src="config.js"></script><script src="app.js"></script><script>const P=[['Frontend Web Development','Build responsive interfaces people enjoy using.','A web app connected to an API',['HTML, CSS and JavaScript','React and APIs','Quality and capstone']],
+['Backend Web Development','Build the servers, databases and APIs behind apps.','A secured, deployed API',['Node.js foundations','APIs, SQL and authentication','Security, testing and deployment']],
+['Data Analysis','Turn messy records into answers that support decisions.','A sales dashboard with recommendations',['Spreadsheets and SQL','Python and data cleaning','Dashboards and presentation']],
+['Cybersecurity','Understand attacks so you can defend systems, using permitted practice labs.','A security assessment of a practice app',['Networks and Linux','Web security labs','Monitoring and incident response']],
+['AI Automation & Engineering','Build assistants and workflows that remove repetitive work.','An assistant that answers from company documents',['Python and prompting','AI APIs and workflows','Evaluation and deployment']],
+['DevOps Engineering','Release software safely and keep it running.','An automated test and deployment pipeline',['Linux and networking','Containers and pipelines','Cloud and monitoring']]];
+const id=x=>document.getElementById(x);let t=0;
+const cards=P.map((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>{t=i;draw()};id('cards').append(b);return b});
+function draw(){const p=P[t],w=+id('wk').value,m=Math.ceil(w/4)-1;cards.forEach((b,i)=>b.setAttribute('aria-pressed',i===t));
+id('pn').textContent=p[0];id('po').textContent=p[1];id('pc').textContent=p[2];id('pl').href='programs.html#'+['frontend','backend','data','cyber','ai','devops'][t];
+id('wn').textContent=w;id('wt').textContent='Month '+(m+1)+': '+p[3][m];
+id('wd').textContent=['Set up your tools','Learn the core ideas','Guided practice','Mini project','Go deeper','Use real tools','Team lab','Milestone project','Plan your capstone','Build your capstone','Code review and portfolio','Demo Day'][w-1]}
+id('wk').oninput=draw;
+let PR,mode=true;const n=k=>'₦'+(k/100).toLocaleString();
+function pay(full){mode=full;id('full').setAttribute('aria-pressed',full);id('inst').setAttribute('aria-pressed',!full);const p=PR?.find(x=>x.slug===['frontend','backend','data','cyber','ai','devops'][t]);id('amt').textContent=!p?'Fees loading…':full?n(p.fullPrice):n(p.installment)+' × 3';id('ad').textContent=P[t][0]+(full?': all three months unlock at once.':': each payment unlocks one month.')}
+id('full').onclick=()=>pay(true);id('inst').onclick=()=>pay(false);id('cards').onclick=()=>pay(mode);draw();pay(true);fetch(API+'/api/catalog').then(r=>r.json()).then(c=>{PR=c.programs;pay(mode)}).catch(()=>{})</script><script src="site.js"></script></body></html>
