@@ -23,18 +23,43 @@ app.post('/api/paystack/webhook', express.raw({ type: '*/*' }), async (req, res)
   const hash = crypto.createHmac('sha512', PAYSTACK_SECRET_KEY).update(req.body).digest('hex');
   if (hash !== req.get('x-paystack-signature')) return res.sendStatus(401);
   const { event, data } = JSON.parse(req.body);
-  if (event === 'charge.success') await db.$transaction(async tx => {
-    const p = await tx.payment.findUnique({ where: { reference: data.reference }, include: { enrollment: true } });
-    if (!p || data.currency !== 'NGN' || data.amount < p.amount) return;
-    // only the first delivery of an event changes anything
-    const { count } = await tx.payment.updateMany({ where: { id: p.id, status: 'PENDING' }, data: { status: 'SUCCESS', paidAt: new Date() } });
-    if (!count) return;
-    const months = p.enrollment.plan === 'FULL' ? [1, 2, 3] : [...new Set([...p.enrollment.unlockedMonths, p.installmentNumber])];
-    await tx.enrollment.update({ where: { id: p.enrollmentId }, data: { unlockedMonths: months } });
-  });
+  if (event === 'charge.success') await confirmPayment(data.reference);
   res.sendStatus(200);
 });
 app.use(express.json({ limit: '100kb' }));
+
+async function sendMail(to, subject, textContent, replyTo) {
+  if (!process.env.BREVO_API_KEY) throw new Error('BREVO_API_KEY is not set');
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST', headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sender: { name: 'Prismforge Tech Academy', email: process.env.SENDER_EMAIL }, to: [{ email: to }], subject, textContent, replyTo: replyTo && { email: replyTo } })
+  });
+  if (!r.ok) throw new Error(`Email failed: ${r.status} ${await r.text()}`);
+}
+
+// The only way a month is unlocked: Paystack itself confirms the transaction
+async function confirmPayment(reference) {
+  const p = await db.payment.findUnique({ where: { reference }, include: { enrollment: { include: { user: true, program: true } } } });
+  if (!p || p.status !== 'PENDING') return p?.status;
+  const r = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${PAYSTACK_SECRET_KEY}` } });
+  const { data } = await r.json();
+  if (data?.status !== 'success' || data.currency !== 'NGN' || data.amount < p.amount) return 'PENDING';
+  const first = await db.$transaction(async tx => {
+    const { count } = await tx.payment.updateMany({ where: { id: p.id, status: 'PENDING' }, data: { status: 'SUCCESS', paidAt: new Date() } });
+    if (!count) return false;
+    const e = await tx.enrollment.findUnique({ where: { id: p.enrollmentId } });
+    const months = e.plan === 'FULL' ? [1, 2, 3] : [...new Set([...e.unlockedMonths, p.installmentNumber])];
+    await tx.enrollment.update({ where: { id: e.id }, data: { unlockedMonths: months } });
+    return true;
+  });
+  if (first) {
+    const { user, program } = p.enrollment;
+    await sendMail(user.email, 'Payment receipt: Prismforge Tech Academy',
+      `Hello ${user.name},\n\nWe have received your payment.\n\nProgram: ${program.name}\nAmount: NGN ${(p.amount / 100).toLocaleString()}\nReference: ${reference}\nDate: ${new Date().toLocaleString('en-NG', { timeZone: 'Africa/Lagos' })}\n\nThank you.`
+    ).catch(err => console.error(err.message));
+  }
+  return 'SUCCESS';
+}
 
 async function checkout(enrollment, email) {
   const full = enrollment.plan === 'FULL';
@@ -142,8 +167,12 @@ app.get('/api/admin/students', admin, async (req, res) => res.json(await db.user
   select: { id: true, name: true, email: true, active: true, profile: true, enrollments: { include: { payments: true } } } })));
 app.patch('/api/admin/students/:id', admin, async (req, res) => res.json(await db.user.update({ where: { id: req.params.id },
   data: z.object({ active: z.boolean() }).parse(req.body), select: { id: true, active: true } })));
-app.patch('/api/admin/enrollments/:id/access', admin, async (req, res) => res.json(await db.enrollment.update({ where: { id: req.params.id },
-  data: z.object({ unlockedMonths: z.array(z.number().int().min(1).max(3)) }).parse(req.body) })));
+app.patch('/api/admin/enrollments/:id/access', admin, async (req, res) => {
+  const { unlockedMonths } = z.object({ unlockedMonths: z.array(z.number().int()) }).parse(req.body);
+  const e = await db.enrollment.findUnique({ where: { id: req.params.id } });
+  if (!e) fail(404, 'Not found');
+  res.json(await db.enrollment.update({ where: { id: e.id }, data: { unlockedMonths: e.unlockedMonths.filter(m => unlockedMonths.includes(m)) } }));
+});
 app.patch('/api/admin/programs/:id', admin, async (req, res) => res.json(await db.program.update({ where: { id: req.params.id },
   data: z.object({ name: z.string(), fullPrice: z.number().int().positive(), installment: z.number().int().positive(), visible: z.boolean() }).partial().parse(req.body) })));
 
@@ -180,16 +209,14 @@ app.delete('/api/admin/assessments/:id', staff, async (req, res) => {
   if (await db.submission.count({ where: { assessmentId: req.params.id } })) fail(409, 'Students have already submitted work for this');
   res.json(await db.assessment.delete({ where: { id: req.params.id } }));
 });
-// Manual approval, for example after a confirmed bank transfer
-app.post('/api/admin/payments/:id/approve', admin, async (req, res) => {
-  await db.$transaction(async tx => {
-    const p = await tx.payment.findUnique({ where: { id: req.params.id }, include: { enrollment: true } });
-    if (!p) fail(404, 'Payment not found');
-    const { count } = await tx.payment.updateMany({ where: { id: p.id, status: 'PENDING' }, data: { status: 'APPROVED_MANUALLY', paidAt: new Date() } });
-    if (!count) fail(409, 'Payment is already settled');
-    const months = p.enrollment.plan === 'FULL' ? [1, 2, 3] : [...new Set([...p.enrollment.unlockedMonths, p.installmentNumber])];
-    await tx.enrollment.update({ where: { id: p.enrollmentId }, data: { unlockedMonths: months } });
-  });
+app.post('/api/payments/verify', auth(), async (req, res) => {
+  const { reference } = z.object({ reference: z.string() }).parse(req.body);
+  if (!await db.payment.findFirst({ where: { reference, enrollment: { userId: req.user.id } } })) fail(404, 'Payment not found');
+  res.json({ status: await confirmPayment(reference) });
+});
+app.post('/api/contact', rateLimit({ windowMs: 15 * 60_000, limit: 5 }), async (req, res) => {
+  const m = z.object({ name: z.string().min(2).max(100), email: z.string().email(), message: z.string().min(2).max(3000) }).parse(req.body);
+  await sendMail(process.env.SENDER_EMAIL, `Website message from ${m.name}`, `${m.message}\n\nFrom: ${m.name} <${m.email}>`, m.email);
   res.json({ ok: true });
 });
 
@@ -200,4 +227,5 @@ app.use((err, req, res, next) => {
   if (!err.status) console.error(err);
   res.status(err.status ?? 500).json({ error: err.status ? err.message : 'Something went wrong' });
 });
+await db.program.upsert({ where: { slug: 'frontend' }, update: {}, create: { slug: 'frontend', name: 'Frontend Web Development', fullPrice: 13500000, installment: 5000000 } });
 app.listen(process.env.PORT || 4000);
