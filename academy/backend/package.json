@@ -1,0 +1,2 @@
+{"name":"prismforge-academy-api","type":"module","scripts":{"start":"node src/server.js","db":"prisma db push && node prisma/seed.js","postinstall":"prisma generate"},
+"dependencies":{"@prisma/client":"^6","prisma":"^6","express":"^5","bcryptjs":"^2","jsonwebtoken":"^9","zod":"^3","express-rate-limit":"^7","cors":"^2","dotenv":"^16"}}

@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  password String
+  name String
+  role String @default("STUDENT")
+  active Boolean @default(true)
+  profile Json?
+  enrollments Enrollment[]
+  submissions Submission[]
+}
+model Program {
+  id String @id @default(cuid())
+  slug String @unique
+  name String
+  fullPrice Int
+  installment Int
+  visible Boolean @default(true)
+  enrollments Enrollment[]
+  lessons Lesson[]
+  assessments Assessment[]
+}
+model Cohort {
+  id String @id @default(cuid())
+  name String @unique
+  startDate DateTime
+  seats Int @default(50)
+  enrollments Enrollment[]
+}
+model Enrollment {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  programId String
+  program Program @relation(fields: [programId], references: [id])
+  cohortId String
+  cohort Cohort @relation(fields: [cohortId], references: [id])
+  plan String
+  unlockedMonths Int[]
+  payments Payment[]
+  @@unique([userId, programId, cohortId])
+}
+model Payment {
+  id String @id @default(cuid())
+  reference String @unique
+  enrollmentId String
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id])
+  amount Int
+  installmentNumber Int
+  status String @default("PENDING")
+  paidAt DateTime?
+}
+model Lesson {
+  id String @id @default(cuid())
+  programId String
+  program Program @relation(fields: [programId], references: [id])
+  week Int
+  title String
+  content String
+  videoUrl String?
+  fileUrl String?
+  published Boolean @default(false)
+}
+model Assessment {
+  id String @id @default(cuid())
+  programId String
+  program Program @relation(fields: [programId], references: [id])
+  week Int
+  title String
+  brief String
+  deadline DateTime?
+  submissions Submission[]
+}
+model Submission {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  assessmentId String
+  assessment Assessment @relation(fields: [assessmentId], references: [id])
+  url String
+  status String @default("PENDING")
+  score Int?
+  comments Comment[]
+  @@unique([userId, assessmentId])
+}
+model Comment {
+  id String @id @default(cuid())
+  submissionId String
+  submission Submission @relation(fields: [submissionId], references: [id])
+  authorId String
+  body String
+  createdAt DateTime @default(now())
+}

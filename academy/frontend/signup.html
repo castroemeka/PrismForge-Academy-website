@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <script>try { document.documentElement.dataset.theme = localStorage.theme || "" } catch { }</script>
+    <link rel="icon" href="logo.svg">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Enroll | Prismforge Tech Academy</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <nav><a class="brand" href="index.html"><img src="logo.svg" alt="" width="30" height="30">Prismforge Academy</a>
+            <div id="links"><a href="programs.html">Programs</a><a href="roadmap.html">Roadmap</a><a
+                    href="pricing.html">Pricing</a><a href="about.html">About</a><a href="faqs.html">FAQs</a><a
+                    href="contact.html">Contact</a><a href="login.html">Login</a><a class="btn"
+                    href="signup.html">Enroll</a></div><button id="theme" class="icon" type="button"></button><button
+                id="menu" class="icon" type="button" aria-label="Open navigation" aria-expanded="false"
+                aria-controls="links"><i></i><i></i><i></i></button>
+        </nav>
+    </header>
+    <main>
+        <h1>Join the cohort</h1>
+        <form class="card" id="f"><label>Full name<input name="name" type="text" required></label><label>Email<input
+                    name="email" type="email" required></label><label>WhatsApp number<input name="phone" type="tel"
+                    required></label><label>State or country<input name="location" type="text"
+                    required></label><label>Gender<select name="gender">
+                    <option>Female</option>
+                    <option>Male</option>
+                    <option>Prefer not to say</option>
+                </select></label><label>Date of birth<input name="dob" type="date" required></label><label>Current
+                status<select name="status">
+                    <option>Undergraduate</option>
+                    <option>Graduate</option>
+                    <option>NYSC</option>
+                    <option>Working professional</option>
+                    <option>Other</option>
+                </select></label><label>Institution (optional)<input name="institution"></label><label>Experience<select
+                    name="experience">
+                    <option>Complete beginner</option>
+                    <option>Some self-taught</option>
+                    <option>Intermediate</option>
+                </select></label><label>Program<select name="programId" id="pg"></select></label><label>Cohort<select
+                    name="cohortId" id="co"></select></label><label>Payment<select name="plan">
+                    <option value="FULL">Full payment</option>
+                    <option value="INSTALLMENT">3 monthly installments</option>
+                </select></label><label>Password (8+ characters)<input name="password" type="password"
+                    required></label><label>Confirm password<input name="confirm" type="password"
+                    required></label><label><input type="checkbox" name="hasLaptop" required> I have a laptop and
+                internet</label><br><label><input type="checkbox" name="acceptedTerms" required> I accept the <a
+                    href="terms.html" target="_blank">Terms and Conditions</a> (under 18: my parent or guardian
+                agrees)</label><br><button>Create account and pay</button>
+            <p id="msg" role="status"></p>
+        </form>
+    </main>
+    <footer>
+        <div class="foot">
+            <div><a class="brand" href="index.html"><img src="logo.svg" alt="" width="30" height="30">Prismforge Tech
+                    Academy</a>
+                <p>Practical 12-week tech training with project work and reviews.</p>
+                <p class="social"><a data-s="instagram" aria-label="instagram" href="#"><svg viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="5" />
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M17.5 6.5v.1" />
+                        </svg></a><a data-s="email" aria-label="email" href="mailto:prismforge1@gmail.com"><svg
+                            viewBox="0 0 24 24">
+                            <path d="M3 5h18v14H3zM3 6l9 7 9-7" />
+                        </svg></a><a data-s="linkedin" aria-label="linkedin" href="#"><svg viewBox="0 0 24 24">
+                            <path d="M3 3h18v18H3zM8 10v7M8 7v.1M12 17v-7M12 13c0-4 5-4 5 0v4" />
+                        </svg></a><a data-s="twitter" aria-label="twitter" href="#"><svg viewBox="0 0 24 24">
+                            <path d="M4 4l16 16M20 4 4 20" />
+                        </svg></a></p>
+            </div>
+            <div>
+                <h4>Learn</h4><a href="programs.html">Programs</a><a href="roadmap.html">Roadmap</a><a
+                    href="pricing.html">Pricing</a><a href="assistant.html">AI study guide</a>
+            </div>
+            <div>
+                <h4>Academy</h4><a href="about.html">About</a><a href="faqs.html">FAQs</a><a href="terms.html">Terms</a>
+            </div>
+            <div>
+                <h4>Contact</h4><a href="contact.html">Send a message</a><a
+                    href="mailto:prismforge1@gmail.com">prismforge1@gmail.com</a>
+            </div>
+        </div>
+        <p class="copy">© 2026 Prismforge Tech Academy</p>
+    </footer>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+    <script>signup()</script>
+    <script src="site.js"></script>
+</body>
+
+</html>
