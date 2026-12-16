@@ -163,6 +163,36 @@ app.post('/api/assistant', rateLimit({ windowMs: 60_000, limit: 8 }), async (req
   res.json({ answer });
 });
 
+app.get('/api/admin/overview', admin, async (req, res) => {
+  const [programs, cohorts, lessons, assessments, students, submissions] = await Promise.all([
+    db.program.findMany(), db.cohort.findMany(),
+    db.lesson.findMany({ orderBy: { week: 'asc' } }), db.assessment.findMany({ orderBy: { week: 'asc' } }),
+    db.user.findMany({ where: { role: 'STUDENT' }, select: { id: true, name: true, email: true, active: true, profile: true,
+      enrollments: { include: { program: true, cohort: true, payments: true } } } }),
+    db.submission.findMany({ include: { assessment: true, comments: true, user: { select: { name: true, email: true } } } })
+  ]);
+  res.json({ programs, cohorts, lessons, assessments, students, submissions });
+});
+const Cohort = z.object({ name: z.string().min(2), startDate: z.coerce.date(), seats: z.coerce.number().int().positive() });
+app.post('/api/admin/cohorts', admin, async (req, res) => res.json(await db.cohort.create({ data: Cohort.parse(req.body) })));
+app.patch('/api/admin/cohorts/:id', admin, async (req, res) => res.json(await db.cohort.update({ where: { id: req.params.id }, data: Cohort.partial().parse(req.body) })));
+app.delete('/api/admin/assessments/:id', staff, async (req, res) => {
+  if (await db.submission.count({ where: { assessmentId: req.params.id } })) fail(409, 'Students have already submitted work for this');
+  res.json(await db.assessment.delete({ where: { id: req.params.id } }));
+});
+// Manual approval, for example after a confirmed bank transfer
+app.post('/api/admin/payments/:id/approve', admin, async (req, res) => {
+  await db.$transaction(async tx => {
+    const p = await tx.payment.findUnique({ where: { id: req.params.id }, include: { enrollment: true } });
+    if (!p) fail(404, 'Payment not found');
+    const { count } = await tx.payment.updateMany({ where: { id: p.id, status: 'PENDING' }, data: { status: 'APPROVED_MANUALLY', paidAt: new Date() } });
+    if (!count) fail(409, 'Payment is already settled');
+    const months = p.enrollment.plan === 'FULL' ? [1, 2, 3] : [...new Set([...p.enrollment.unlockedMonths, p.installmentNumber])];
+    await tx.enrollment.update({ where: { id: p.enrollmentId }, data: { unlockedMonths: months } });
+  });
+  res.json({ ok: true });
+});
+
 app.use((err, req, res, next) => {
   if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues.map(i => `${i.path.join('.')} ${i.message}`.trim()) });
   if (err.code === 'P2002') return res.status(409).json({ error: 'That record already exists' });
