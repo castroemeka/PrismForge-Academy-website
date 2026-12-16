@@ -2,11 +2,11 @@ generator client {
   provider = "prisma-client-js"
 }
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 model User {
-  id String @id @default(cuid())
+  id String @id @default(auto()) @map("_id") @db.ObjectId
   email String @unique
   password String
   name String
@@ -17,7 +17,7 @@ model User {
   submissions Submission[]
 }
 model Program {
-  id String @id @default(cuid())
+  id String @id @default(auto()) @map("_id") @db.ObjectId
   slug String @unique
   name String
   fullPrice Int
@@ -28,19 +28,19 @@ model Program {
   assessments Assessment[]
 }
 model Cohort {
-  id String @id @default(cuid())
+  id String @id @default(auto()) @map("_id") @db.ObjectId
   name String @unique
   startDate DateTime
   seats Int @default(50)
   enrollments Enrollment[]
 }
 model Enrollment {
-  id String @id @default(cuid())
-  userId String
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
   user User @relation(fields: [userId], references: [id])
-  programId String
+  programId String @db.ObjectId
   program Program @relation(fields: [programId], references: [id])
-  cohortId String
+  cohortId String @db.ObjectId
   cohort Cohort @relation(fields: [cohortId], references: [id])
   plan String
   unlockedMonths Int[]
@@ -48,9 +48,9 @@ model Enrollment {
   @@unique([userId, programId, cohortId])
 }
 model Payment {
-  id String @id @default(cuid())
+  id String @id @default(auto()) @map("_id") @db.ObjectId
   reference String @unique
-  enrollmentId String
+  enrollmentId String @db.ObjectId
   enrollment Enrollment @relation(fields: [enrollmentId], references: [id])
   amount Int
   installmentNumber Int
@@ -58,8 +58,8 @@ model Payment {
   paidAt DateTime?
 }
 model Lesson {
-  id String @id @default(cuid())
-  programId String
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  programId String @db.ObjectId
   program Program @relation(fields: [programId], references: [id])
   week Int
   title String
@@ -69,8 +69,8 @@ model Lesson {
   published Boolean @default(false)
 }
 model Assessment {
-  id String @id @default(cuid())
-  programId String
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  programId String @db.ObjectId
   program Program @relation(fields: [programId], references: [id])
   week Int
   title String
@@ -79,10 +79,10 @@ model Assessment {
   submissions Submission[]
 }
 model Submission {
-  id String @id @default(cuid())
-  userId String
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
   user User @relation(fields: [userId], references: [id])
-  assessmentId String
+  assessmentId String @db.ObjectId
   assessment Assessment @relation(fields: [assessmentId], references: [id])
   url String
   status String @default("PENDING")
@@ -91,8 +91,8 @@ model Submission {
   @@unique([userId, assessmentId])
 }
 model Comment {
-  id String @id @default(cuid())
-  submissionId String
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  submissionId String @db.ObjectId
   submission Submission @relation(fields: [submissionId], references: [id])
   authorId String
   body String
