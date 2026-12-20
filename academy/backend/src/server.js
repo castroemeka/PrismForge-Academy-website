@@ -202,9 +202,12 @@ app.get('/api/admin/overview', admin, async (req, res) => {
   ]);
   res.json({ programs, cohorts, lessons, assessments, students, submissions });
 });
+const slugify = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
 app.post('/api/admin/programs', admin, async (req, res) => {
-  const d = z.object({ slug: z.string().regex(/^[a-z]{2,20}$/), name: z.string().min(3), fullPrice: z.number().int().positive(), installment: z.number().int().positive() }).parse(req.body);
-  res.json(await db.program.create({ data: d }));
+  const d = z.object({ name: z.string().min(3), slug: z.string().optional(), fullPrice: z.number().int().positive(), installment: z.number().int().positive() }).parse(req.body);
+  const slug = slugify(d.slug || d.name);
+  if (slug.length < 2) fail(400, 'Please use letters or numbers in the program name');
+  res.json(await db.program.create({ data: { slug, name: d.name, fullPrice: d.fullPrice, installment: d.installment } }));
 });
 const Cohort = z.object({ name: z.string().min(2), startDate: z.coerce.date(), seats: z.coerce.number().int().positive() });
 app.post('/api/admin/cohorts', admin, async (req, res) => res.json(await db.cohort.create({ data: Cohort.parse(req.body) })));
@@ -231,5 +234,9 @@ app.use((err, req, res, next) => {
   if (!err.status) console.error(err);
   res.status(err.status ?? 500).json({ error: err.status ? err.message : 'Something went wrong' });
 });
-await db.program.upsert({ where: { slug: 'frontend' }, update: {}, create: { slug: 'frontend', name: 'Frontend Web Development', fullPrice: 13500000, installment: 5000000 } });
+const CORE = [['frontend', 'Frontend Web Development'], ['backend', 'Backend Web Development'], ['data', 'Data Analysis'], ['cyber', 'Cybersecurity'], ['ai', 'AI Automation & Engineering'], ['devops', 'DevOps Engineering']];
+try {
+  for (const [slug, name] of CORE) await db.program.upsert({ where: { slug }, update: {}, create: { slug, name, fullPrice: 13500000, installment: 5000000 } });
+  console.log('Programs ready:', (await db.program.findMany()).map(p => `${p.slug}${p.visible ? '' : ' (hidden)'}`).join(', '));
+} catch (e) { console.error('Could not check programs:', e.message); }
 app.listen(process.env.PORT || 4000);
