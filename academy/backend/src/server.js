@@ -202,6 +202,10 @@ app.get('/api/admin/overview', admin, async (req, res) => {
   ]);
   res.json({ programs, cohorts, lessons, assessments, students, submissions });
 });
+app.post('/api/admin/programs', admin, async (req, res) => {
+  const d = z.object({ slug: z.string().regex(/^[a-z]{2,20}$/), name: z.string().min(3), fullPrice: z.number().int().positive(), installment: z.number().int().positive() }).parse(req.body);
+  res.json(await db.program.create({ data: d }));
+});
 const Cohort = z.object({ name: z.string().min(2), startDate: z.coerce.date(), seats: z.coerce.number().int().positive() });
 app.post('/api/admin/cohorts', admin, async (req, res) => res.json(await db.cohort.create({ data: Cohort.parse(req.body) })));
 app.patch('/api/admin/cohorts/:id', admin, async (req, res) => res.json(await db.cohort.update({ where: { id: req.params.id }, data: Cohort.partial().parse(req.body) })));
